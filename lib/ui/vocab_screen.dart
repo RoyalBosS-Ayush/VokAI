@@ -108,74 +108,77 @@ class _VocabScreenState extends State<VocabScreen> {
           ),
         ],
       ),
-      body: Stack(
-        children: [
-          // Background Gradient
-          Positioned.fill(
-            child: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color(0xFF0F172A),
-                    Color(0xFF1E293B),
-                    Color(0xFF0F172A),
+      body: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: Stack(
+          children: [
+            // Background Gradient
+            Positioned.fill(
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFF0F172A),
+                      Color(0xFF1E293B),
+                      Color(0xFF0F172A),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            // Animated glow effects
+            Positioned(
+              top: -100,
+              right: -100,
+              child: Container(
+                width: 300,
+                height: 300,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.blueAccent.withAlpha(25),
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: -50,
+              left: -50,
+              child: Container(
+                width: 200,
+                height: 200,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.purpleAccent.withAlpha(25),
+                ),
+              ),
+            ),
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!_isModelReady) ...[
+                      const SizedBox(height: 40),
+                      _buildLoader(),
+                    ] else ...[
+                      const SizedBox(height: 10),
+                      _buildSearchBar(),
+                      const SizedBox(height: 20),
+                      Expanded(
+                        child: _isLoading ? _buildShimmer() : _buildContent(),
+                      ),
+                      const SizedBox(height: 20),
+                      _buildActionButtons(),
+                      const SizedBox(height: 20),
+                    ],
                   ],
                 ),
               ),
             ),
-          ),
-          // Animated glow effects
-          Positioned(
-            top: -100,
-            right: -100,
-            child: Container(
-              width: 300,
-              height: 300,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.blueAccent.withAlpha(25),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -50,
-            left: -50,
-            child: Container(
-              width: 200,
-              height: 200,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.purpleAccent.withAlpha(25),
-              ),
-            ),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (!_isModelReady) ...[
-                    const SizedBox(height: 40),
-                    _buildLoader(),
-                  ] else ...[
-                    const SizedBox(height: 10),
-                    _buildSearchBar(),
-                    const SizedBox(height: 20),
-                    Expanded(
-                      child: _isLoading ? _buildShimmer() : _buildContent(),
-                    ),
-                    const SizedBox(height: 20),
-                    _buildActionButtons(),
-                    const SizedBox(height: 20),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -273,7 +276,10 @@ class _VocabScreenState extends State<VocabScreen> {
           ),
         ),
         onSubmitted: (val) {
-          if (val.trim().isNotEmpty) {
+          FocusScope.of(context).unfocus();
+          if (val.trim().isEmpty) {
+            _loadNewWord();
+          } else {
             _loadNewWord(val.trim());
           }
         },
